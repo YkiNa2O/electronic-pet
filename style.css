@@ -1,0 +1,76 @@
+body {
+    background-color: lightgreen;
+    color: darkgreen;
+}
+#title {
+    text-align: center;
+}
+
+.status {
+    background-color: white;
+    border-radius: 25px;
+    padding: 10px;
+}
+
+button {
+    background-color: pink;
+    border-radius: 10px;
+    width: 100px;
+    height: 60px;
+    font-size: 20px;
+}
+
+.gameContainer {
+    max-width: 600px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+#petImage {
+    align-self: center;
+    max-width: 100%;
+    height: auto;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 40px;
+    }
+}
+
+@media (min-width: 1024px) {
+
+    .gameContainer {
+        max-width: 800px;
+        font-size: 24px;
+        gap: 20px;
+    }
+
+    #petImage {
+        width: 250px;
+    }
+
+    button {
+        width: 140px;
+        height: 80px;
+        font-size: 26px;
+    }
+
+    .status {
+        padding: 20px;
+    }
+}
+
+
+
