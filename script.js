@@ -1,6 +1,7 @@
 console.log("Hello World!");
 
 const pet = {
+    name: "",
     fullness: 50,
     happy: 50,
     energy: 50
@@ -14,6 +15,10 @@ const HAPPY_AMOUNT = 20;
 const PLAY_ENERGY_COST = 10;
 const PLAY_FULLNESS_COST = 10;
 const SLEEP_ENERGY_AMOUNT = 30;
+
+const nameInputElement = document.getElementById("nameInput");
+const petNameElement = document.getElementById("petName");
+const nameButton = document.getElementById("nameButton");
 
 const fullnessElement = document.getElementById("fullness");
 const happyElement = document.getElementById("happy");
@@ -37,6 +42,8 @@ const HAPPY_DECAY = 2;
 const ENERGY_DECAY = 3;
 
 const SAVE_KEY = "petSaveData";
+
+const NAME_MAX = 10;
 
 function feed()
 {
@@ -158,13 +165,51 @@ function loadPet()
     pet.fullness = petData.fullness;
     pet.happy = petData.happy;
     pet.energy = petData.energy;
+    pet.name = petData.name ?? "";
+}
+
+function setPetName()
+{
+    const name = nameInputElement.value.trim();
+
+    if(name.length === 0)
+    {
+        updateMessage("名前を入力してください！");
+        return;
+    }
+
+    if(name.length > NAME_MAX)
+    {
+        updateMessage("名前をもう少し短くしてください！");
+        return;
+    }
+
+    pet.name = name;
+
+    savePet();
+    updatePetName();
+    updateMessage(pet.name + "！ 素敵な名前をありがとう！");
+}
+
+function updatePetName()
+{
+    if(pet.name === "")
+    {
+        petNameElement.textContent = "名無し";
+        return;
+    }
+
+    petNameElement.textContent = pet.name; 
 }
 
 feedButton.addEventListener("click",feed);
 playButton.addEventListener("click",play);
 sleepButton.addEventListener("click",sleep);
 
+nameButton.addEventListener("click",setPetName);
+
 loadPet();
+updatePetName();
 updateStatus();
 
 const timerId = setInterval(updateLife,LIFE_INTERVAL);
