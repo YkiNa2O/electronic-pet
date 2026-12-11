@@ -32,6 +32,38 @@ const sleepButton = document.getElementById("sleepButton");
 
 const petImageElement = document.getElementById("petImage");
 
+const normalMessages = [
+    "ちわっす、人間！",
+    "今日は何かあるの？",
+    "ボクのお世話をありがと～☆",
+    "ボクはね～お前たち人間のことが気になるのサ",
+    "もっと可愛いボクのことを可愛がれよっ！"
+];
+
+const hungryMessages = [
+    "人間！ボクに飯をよこせっ！！！",
+    "おい！！お腹が空いたぞ！！！",
+    "何か食べたいなぁ～ ﾁﾗｯ",
+    "お前はボクが飢え死にしてもいいと思ってんのか！？",
+    "ホラ、ボクのお口にうんまいものを・・・"
+]
+
+const sleepyMessages = [
+    "眠い。早くボクのことを寝かせろ。",
+    "睡眠を取らないとな、何もやる気が出ないんだよ",
+    "ボクは睡眠を必要とする生命体なんだ。",
+    "頭が痛い。うん、これは眠っていないからだ。",
+    "ボクのこと寝かせないと、ボクもお前が寝るのを許可しないからな。"
+]
+
+const happyMessages = [
+    "んふふ～お前、世話役として結構いいじゃん",
+    "人間がこんなにもボクのことを喜ばせれるなんてな",
+    "これからもボクのお世話の為に生き続けるんだな",
+    "なんだか生きててとっても楽しいぞ！！",
+    "見ろ！！ボクの笑顔、とっても可愛いだろ？"
+]
+
 const SLEEPY = 20;
 const HUNGRY = 20;
 const HAPPY = 80;
@@ -45,43 +77,45 @@ const SAVE_KEY = "petSaveData";
 
 const NAME_MAX = 10;
 
+let talkTimerId = null;
+
 function feed()
 {
     if (pet.fullness === MAX_STATUS)
     {
-        updateMessage("もうお腹いっぱいだよ！");
+        updateMessage("お腹パンパンだ！食わせるなッ！");
         return;
     }
 
     pet.fullness = Math.min(MAX_STATUS, pet.fullness+FEED_AMOUNT);
     updateStatus();
-    updateMessage("おいしい！");
+    updateMessage("おいし～！");
 }
 
 function play()
 {
     if (pet.energy < PLAY_ENERGY_COST)
     {
-        updateMessage("疲れちゃった・・・");
+        updateMessage("疲れてるんだけど！");
         return;
     }
     if (pet.fullness < PLAY_FULLNESS_COST)
     {
-        updateMessage("お腹が空いて遊べないよ！");
+        updateMessage("お腹が空いたよっ！");
         return;
     }
     pet.happy = Math.min(MAX_STATUS, pet.happy+HAPPY_AMOUNT);
     pet.energy = Math.max(MIN_STATUS,pet.energy-PLAY_ENERGY_COST);
     pet.fullness = Math.max(MIN_STATUS,pet.fullness-PLAY_FULLNESS_COST);
     updateStatus();
-    updateMessage("たのしい！");
+    updateMessage("たのし～！");
 }
 
 function sleep()
 {
     if (pet.energy === MAX_STATUS)
     {
-        updateMessage("まだ眠くないよ！");
+        updateMessage("まだ眠くないぞ！");
         return;
     }
     pet.energy = Math.min(MAX_STATUS, pet.energy+SLEEP_ENERGY_AMOUNT);
@@ -109,6 +143,8 @@ function updateStatus()
 function updateMessage(message)
 {
     messageElement.textContent = message;
+
+    scheduleTalk();
 }
 
 function getExpression()
@@ -174,13 +210,13 @@ function setPetName()
 
     if(name.length === 0)
     {
-        updateMessage("名前を入力してください！");
+        updateMessage("名前を入力してネ！");
         return;
     }
 
     if(name.length > NAME_MAX)
     {
-        updateMessage("名前をもう少し短くしてください！");
+        updateMessage("名前をもう少し短くしてネ！");
         return;
     }
 
@@ -188,7 +224,7 @@ function setPetName()
 
     savePet();
     updatePetName();
-    updateMessage(pet.name + "！ 素敵な名前をありがとう！");
+    updateMessage(pet.name + "！ お～！ネーミングセンスあるねぇ～！");
 }
 
 function updatePetName()
@@ -202,6 +238,56 @@ function updatePetName()
     petNameElement.textContent = pet.name; 
 }
 
+function getRandomMessage(messages)
+{
+    const length = messages.length;
+
+    const value = Math.random();
+    console.log(value);
+
+    const index = Math.floor(value * length);
+
+    return messages[index];
+}
+
+function getPetMessage()
+{
+    const expression = getExpression();
+
+    if (expression === "sleepy")
+    {
+        return getRandomMessage(sleepyMessages);
+    }
+    else if (expression === "hungry")
+    {
+        return getRandomMessage(hungryMessages);
+    }
+    else if (expression === "happy")
+    {
+        return getRandomMessage(happyMessages);
+    }
+    else
+    {
+        return getRandomMessage(normalMessages);
+    }
+}
+
+function talk()
+{
+    const message = getPetMessage();
+
+    updateMessage(message);
+}
+
+function scheduleTalk()
+{
+    clearTimeout(talkTimerId);
+
+    const seconds = Math.floor(Math.random() * 11) + 10;
+
+    talkTimerId = setTimeout(talk,seconds * 1000);
+}
+
 feedButton.addEventListener("click",feed);
 playButton.addEventListener("click",play);
 sleepButton.addEventListener("click",sleep);
@@ -213,3 +299,6 @@ updatePetName();
 updateStatus();
 
 const timerId = setInterval(updateLife,LIFE_INTERVAL);
+
+updateMessage(getPetMessage());
+
