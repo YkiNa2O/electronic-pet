@@ -33,6 +33,7 @@ const fullnessElement = document.getElementById("fullness");
 const happyElement = document.getElementById("happy");
 const energyElement = document.getElementById("energy");
 
+const friendshipLevelElement = document.getElementById("friendshipLevel");
 const friendshipElement = document.getElementById("friendship");
 
 const feedCountElement = document.getElementById("feedCount");
@@ -79,6 +80,36 @@ const happyMessages = [
     "なんだか生きててとっても楽しいぞ！！",
     "見ろ！！ボクの笑顔、とっても可愛いだろ？"
 ]
+
+const messages = {
+    normal: normalMessages,
+    hungry: hungryMessages,
+    sleepy: sleepyMessages,
+    happy: happyMessages
+};
+
+const dialogueMessages = {
+    "であったばかり": messages,
+
+    "マブ❤": {
+        normal: [
+            "お前が来るの、待ってたんだぞ！",
+            "今日もボクと一緒に遊んでくれるのか？"
+        ],
+
+        hungry: [
+            "なぁ、一緒にご飯食べようぜ！"
+        ],
+
+        sleepy: [
+            "・・・寝るまでそばにいてくれよな。"
+        ],
+
+        happy: [
+            "お前と出会えて嬉しいぞ！"
+        ]
+    }
+};
 
 const SLEEPY = 20;
 const HUNGRY = 20;
@@ -147,22 +178,24 @@ function sleep()
 
 function showStatus()
 {
-    console.log("満腹度:" + pet.fullness );
+    console.log("おなか:" + pet.fullness );
     console.log("ごきげん:" + pet.happy );
-    console.log("体力:" + pet.energy );
+    console.log("げんき:" + pet.energy );
 }
 
 function updateStatus()
 {
-    fullnessElement.textContent = "満腹度：" + pet.fullness;
+    fullnessElement.textContent = "おなか：" + pet.fullness;
     happyElement.textContent = "ごきげん：" + pet.happy;
-    energyElement.textContent = "体力：" + pet.energy;
-    friendshipElement.textContent = "なかよし度：" + pet.friendship;
+    energyElement.textContent = "げんき：" + pet.energy;
+    friendshipElement.textContent = "なかよし：" + pet.friendship;
 
     feedCountElement.textContent = "ごはん：" + pet.feedCount;
-    playCountElement.textContent = "遊ぶ：" + pet.playCount;
-    sleepCountElement.textContent = "寝る：" + pet.sleepCount;
-    totalCareCountElement.textContent = "合計：" + getTotalCareCount();
+    playCountElement.textContent = "あそぶ：" + pet.playCount;
+    sleepCountElement.textContent = "ねる：" + pet.sleepCount;
+    totalCareCountElement.textContent = "ごうけい：" + getTotalCareCount();
+
+    friendshipLevelElement.textContent = "カンケイ：" + getFriendshipLevel();
 
     savePet();
     updateExpression();
@@ -232,10 +265,9 @@ function loadPet()
     pet.name = petData.name ?? "";
     pet.friendship = Number.isFinite(petData.friendship) ? petData.friendship : 0;
 
-    pet.feedCount = petData.feedCount;
-    pet.playCount = petData.playCount;
-    pet.sleepCount = petData.sleepCount;
-    totalCareCountElement.textContent = "合計：" + getTotalCareCount();
+    pet.feedCount = Number.isFinite(petData.feedCount) ? petData.feedCount : 0;
+    pet.playCount = Number.isFinite(petData.playCount) ? petData.playCount : 0;
+    pet.sleepCount = Number.isFinite(petData.sleepCount) ? petData.sleepCount : 0;
 }
 
 function setPetName()
@@ -244,13 +276,13 @@ function setPetName()
 
     if(name.length === 0)
     {
-        updateMessage("名前を入力してネ！");
+        updateMessage("おなまえをにゅうりょくしてネ！");
         return;
     }
 
     if(name.length > NAME_MAX)
     {
-        updateMessage("名前をもう少し短くしてネ！");
+        updateMessage("おなまえをもうすこしみじかくしてネ！");
         return;
     }
 
@@ -265,7 +297,7 @@ function updatePetName()
 {
     if(pet.name === "")
     {
-        petNameElement.textContent = "名無し";
+        petNameElement.textContent = "ななしくん";
         return;
     }
 
@@ -283,29 +315,6 @@ function getRandomMessage(messages)
 
     return messages[index];
 }
-
-function getPetMessage()
-{
-    const expression = getExpression();
-
-    if (expression === "sleepy")
-    {
-        return getRandomMessage(sleepyMessages);
-    }
-    else if (expression === "hungry")
-    {
-        return getRandomMessage(hungryMessages);
-    }
-    else if (expression === "happy")
-    {
-        return getRandomMessage(happyMessages);
-    }
-    else
-    {
-        return getRandomMessage(normalMessages);
-    }
-}
-
 function talk()
 {
     const message = getPetMessage();
@@ -332,6 +341,41 @@ function getTotalCareCount()
     return pet.feedCount + pet.playCount + pet.sleepCount;
 }
 
+function getFriendshipLevel()
+{
+    if (pet.friendship >= 80)
+    {
+        return "マブ❤";
+    }
+    else if (pet.friendship >= 60)
+    {
+        return "なかよし♪";
+    }
+    else if (pet.friendship >= 40)
+    {
+        return "おともだち";
+    }
+    else if (pet.friendship >= 20)
+    {
+        return "かおみしり";
+    }
+    else
+    {
+        return "であったばかり";
+    }
+}
+
+function getPetMessage()
+{
+    const expression = getExpression();
+    const level = getFriendshipLevel();
+
+    const kankei = dialogueMessages[level] ?? messages;
+    const naibu = kankei[expression];
+
+    return getRandomMessage(naibu);
+}
+
 feedButton.addEventListener("click",feed);
 playButton.addEventListener("click",play);
 sleepButton.addEventListener("click",sleep);
@@ -346,3 +390,4 @@ const timerId = setInterval(updateLife,LIFE_INTERVAL);
 
 updateMessage(getPetMessage());
 
+console.log(getFriendshipLevel());
