@@ -4,10 +4,15 @@ const pet = {
     name: "",
     fullness: 50,
     happy: 50,
-    energy: 50
+    energy: 50,
+    friendship: 0,
+    feedCount: 0,
+    playCount: 0,
+    sleepCount: 0
 };
 
 const MAX_STATUS = 100;
+const MAX_STATUS_FRIEND = 100;
 const MIN_STATUS = 0;
 
 const FEED_AMOUNT = 20;
@@ -16,6 +21,10 @@ const PLAY_ENERGY_COST = 10;
 const PLAY_FULLNESS_COST = 10;
 const SLEEP_ENERGY_AMOUNT = 30;
 
+const FEED_FRIENDSHIP_AMOUNT = 3;
+const PLAY_FRIENDSHIP_AMOUNT = 5;
+const SLEEP_FRIENDSHIP_AMOUNT = 2;
+
 const nameInputElement = document.getElementById("nameInput");
 const petNameElement = document.getElementById("petName");
 const nameButton = document.getElementById("nameButton");
@@ -23,6 +32,13 @@ const nameButton = document.getElementById("nameButton");
 const fullnessElement = document.getElementById("fullness");
 const happyElement = document.getElementById("happy");
 const energyElement = document.getElementById("energy");
+
+const friendshipElement = document.getElementById("friendship");
+
+const feedCountElement = document.getElementById("feedCount");
+const playCountElement = document.getElementById("playCount");
+const sleepCountElement = document.getElementById("sleepCount");
+const totalCareCountElement = document.getElementById("totalCareCount");
 
 const messageElement = document.getElementById("message");
 
@@ -88,6 +104,8 @@ function feed()
     }
 
     pet.fullness = Math.min(MAX_STATUS, pet.fullness+FEED_AMOUNT);
+    increaseFriendship(FEED_FRIENDSHIP_AMOUNT);
+    pet.feedCount++;
     updateStatus();
     updateMessage("おいし～！");
 }
@@ -107,6 +125,8 @@ function play()
     pet.happy = Math.min(MAX_STATUS, pet.happy+HAPPY_AMOUNT);
     pet.energy = Math.max(MIN_STATUS,pet.energy-PLAY_ENERGY_COST);
     pet.fullness = Math.max(MIN_STATUS,pet.fullness-PLAY_FULLNESS_COST);
+    increaseFriendship(PLAY_FRIENDSHIP_AMOUNT);
+    pet.playCount++;
     updateStatus();
     updateMessage("たのし～！");
 }
@@ -119,6 +139,8 @@ function sleep()
         return;
     }
     pet.energy = Math.min(MAX_STATUS, pet.energy+SLEEP_ENERGY_AMOUNT);
+    increaseFriendship(SLEEP_FRIENDSHIP_AMOUNT);
+    pet.sleepCount++;
     updateStatus();
     updateMessage("すやすや・・・");
 }
@@ -135,6 +157,12 @@ function updateStatus()
     fullnessElement.textContent = "満腹度：" + pet.fullness;
     happyElement.textContent = "ごきげん：" + pet.happy;
     energyElement.textContent = "体力：" + pet.energy;
+    friendshipElement.textContent = "なかよし度：" + pet.friendship;
+
+    feedCountElement.textContent = "ごはん：" + pet.feedCount;
+    playCountElement.textContent = "遊ぶ：" + pet.playCount;
+    sleepCountElement.textContent = "寝る：" + pet.sleepCount;
+    totalCareCountElement.textContent = "合計：" + getTotalCareCount();
 
     savePet();
     updateExpression();
@@ -202,6 +230,12 @@ function loadPet()
     pet.happy = petData.happy;
     pet.energy = petData.energy;
     pet.name = petData.name ?? "";
+    pet.friendship = Number.isFinite(petData.friendship) ? petData.friendship : 0;
+
+    pet.feedCount = petData.feedCount;
+    pet.playCount = petData.playCount;
+    pet.sleepCount = petData.sleepCount;
+    totalCareCountElement.textContent = "合計：" + getTotalCareCount();
 }
 
 function setPetName()
@@ -286,6 +320,16 @@ function scheduleTalk()
     const seconds = Math.floor(Math.random() * 11) + 10;
 
     talkTimerId = setTimeout(talk,seconds * 1000);
+}
+
+function increaseFriendship(amount)
+{
+    pet.friendship = Math.min(MAX_STATUS_FRIEND,pet.friendship + amount);
+}
+
+function getTotalCareCount()
+{
+    return pet.feedCount + pet.playCount + pet.sleepCount;
 }
 
 feedButton.addEventListener("click",feed);
